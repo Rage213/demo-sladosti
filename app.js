@@ -5,8 +5,8 @@ const MENU = [
   { id: "nyberry", g: "ny", name: "Новогодний набор клубники", note: "Снежинки, пряничные человечки, белый и молочный шоколад.", v: [["Набор", 2000]], from: true, ph: ["nyberry2", "nyberry"] },
   { id: "fir", g: "ny", name: "Клубничный букет с елью", note: "Собираем по весу ягод, сумму подтвердим до оплаты остатка.", v: [["Букет", 3000]], from: true, ph: ["fir2", "fir", "fir3"] },
   { id: "mechty", g: "ny", name: "Набор «Мечты сбываются»", note: "Внутри конфет орехи, ягоды или воздушный рис.", v: [["Набор", 1390]], choc: ["Молочный", "Белый"], ph: ["mechty", "mechty2"], td: "mechty2", stock: 1 },
-  { id: "ded", g: "ny", name: "Набор «Дед Мороз»", note: "Плитка с росписью, к ней можно добавить конфеты.", v: PLUS(850, 1200, 1550), ph: ["ded", "ded2"] },
-  { id: "car", g: "ny", name: "Набор «Машинка с ёлкой»", note: "Плитка с росписью, к ней можно добавить конфеты.", v: PLUS(900, 1250, 1600), ph: ["car", "car2"] },
+  { id: "ded", g: "ny", name: "Набор «Дед Мороз»", note: "Плитка с Дедом Морозом, можно добавить конфеты.", v: PLUS(850, 1200, 1550), ph: ["ded", "ded2"] },
+  { id: "car", g: "ny", name: "Набор «Машинка с ёлкой»", note: "Плитка с красной машинкой, можно добавить конфеты.", v: PLUS(900, 1250, 1600), ph: ["car", "car2"] },
   { id: "toys", g: "ny", name: "12 ёлочных игрушек", note: "Шоколадные шары с начинкой и надпись «Мечты сбываются».", v: [["Набор", 1000]], ph: ["toys"] },
   { id: "box", g: "berry", name: "Набор клубники в шоколаде", note: "12 или 15 ягод, зависит от размера. Посыпки соберём разные.", v: [["Набор", 2000]], choc: ["Молочный", "Белый", "Белый и молочный"], text: true, ph: ["box", "box2", "box3"], wide: "box-wide", stock: 2 },
   { id: "bouquet", g: "berry", name: "Клубничный букет", note: "Собираем по весу ягод, сумму подтвердим до оплаты остатка.", v: [["Букет", 3000]], from: true, text: true, ph: ["bouquet", "bouquet2", "bouquet3"] },
@@ -15,7 +15,7 @@ const MENU = [
   { id: "dubai", g: "choc", name: "Дубайский шоколад", note: "Классический с фисташкой.", v: [["100 г", 890], ["200 г", 1690], ["270 г", 2100]], ph: ["dubai", "dubai2"], td: "dubai2", stock: 3 },
   { id: "angel", g: "choc", name: "Шоколад «Волосы ангела»", note: "Белый шоколад, фисташковая паста, малина, пишмание.", v: [["Сердечко", 400], ["Плитка", 1200]], ph: ["angel"] },
   { id: "med", g: "choc", name: "Медианты, 15 штук", note: "Семь вкусов бельгийского шоколада, орехи, ягоды, фрукты.", v: [["Коробка", 1350]], ph: ["med"] },
-  { id: "medw", g: "choc", name: "Медианты с надписью", note: "Надпись может быть другой.", v: [["Коробка", 1400]], text: true, ph: ["med2"] },
+  { id: "medw", g: "choc", name: "Медианты с надписью", note: "Надпись любая.", v: [["Коробка", 1400]], text: true, ph: ["med2"] },
   { id: "bomb", g: "choc", name: "Бомбочка с какао и маршмеллоу", note: "Залейте горячим молоком.", v: [["1 штука", 390]], ph: ["bomb", "bomb2"], stock: 6 },
 ];
 /* Без цены в открытых карточках: покупатель откладывает, цену называет мастерская. */
@@ -25,7 +25,7 @@ const WALL = [
   ["g-roll", "Меренговый рулет", 720, 900], ["g-auto", "Шоколадная машинка", 720, 960], ["g-flowerbox", "Коробки с шоколадными цветами", 720, 900], ["g-bento", "Бенто-торт с котами", 720, 720],
   ["g-card", "Плитка в открытке", 720, 900], ["g-hearts", "Плитка с сердцами и конфетами", 720, 900], ["g-tea", "Шоколадный сервиз", 720, 900], ["g-big", "Большой набор клубники", 720, 900],
 ];
-const STEPS = ["Заказ принят", "Готовим", "Готов", "Вручён"], NEXT = ["Начать готовить", "Заказ готов", "Вручён"];
+const STEPS = ["Заказ принят", "Готовим", "Готов", "Вручён"], NEXT = ["Начать готовить", "Заказ готов", "Заказ вручён"];
 MENU.forEach((m) => { m.stock = m.stock || 0; m.name = m.name.replace(/ (\S{1,2}) /g, " $1\u00a0"); });
 
 const S = { cart: [], orders: [], n: 41, f: null, w: null, say: "" };
@@ -71,6 +71,14 @@ function bag() {
   $("bagbar").innerHTML = `<span>Корзина, ${n}</span><span>${rub(total())}</span>`;
 }
 
+let hush = 0;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("on");
+  clearTimeout(hush);
+  hush = setTimeout(() => $("toast").classList.remove("on"), 2600);
+}
+
 /* ---------- окно ---------- */
 const dlg = $("dlg");
 function show(html) {
@@ -91,7 +99,7 @@ function openItem(id) {
 function drawItem() {
   const m = by(pick.id), keep = $("sheet").querySelector(".shots"), x = keep ? keep.scrollLeft : 0;
   show(`<div class="two">${shots(m.ph, m.name)}<div class="body"><h2 id="dlgTitle">${m.name}</h2><p>${m.note}</p>
-  ${m.v.length > 1 ? `<h3>Размер</h3><div class="opts">${m.v.map(([t, p], i) => opt(`data-v="${i}"`, pick.v === i, t + ", " + rub(p))).join("")}</div>` : ""}
+  ${m.v.length > 1 ? `<h3>Вариант</h3><div class="opts">${m.v.map(([t, p], i) => opt(`data-v="${i}"`, pick.v === i, t + ", " + rub(p))).join("")}</div>` : ""}
   ${m.choc ? `<h3>Шоколад</h3><div class="opts">${m.choc.map((c) => opt(`data-c="${c}"`, pick.choc === c, c)).join("")}</div>` : ""}
   ${m.text ? `<label class="lab" for="itemText" style="margin-top:20px">Надпись, если нужна</label><input class="field" id="itemText" maxlength="30" placeholder="Любимой маме" value="${esc(pick.text)}">` : ""}
   <p class="hint">${m.stock ? "В наличии: " + m.stock + ". Можно забрать в день заказа." : "Под заказ, самое раннее завтра."}</p>
@@ -105,6 +113,7 @@ function add() {
   S.cart.push({ id: m.id, name: m.name, ph: m.ph[0], bits, price: m.v[pick.v][1], from: !!m.from });
   dlg.close();
   bag();
+  toast("Добавили: " + m.name);
 }
 
 /* ---------- заказ ---------- */
@@ -116,7 +125,9 @@ function openCart() {
   drawCart();
 }
 function drawCart(err) {
-  const f = S.f, first = canToday() ? 0 : 1, any = S.cart.some((l) => l.from), part = f.pay === "half" ? Math.round(total() / 2) : total();
+  const f = S.f, first = canToday() ? 0 : 1, any = S.cart.some((l) => l.from);
+  if (any) f.pay = "half";
+  const part = f.pay === "half" ? Math.round(total() / 2) : total();
   if (!slots(f.day).includes(f.time)) f.time = slots(f.day)[0];
   const o = (k, val, label) => opt(`data-f="${k}" data-val="${val}"`, String(f[k]) === String(val), label);
   show(`<div class="body narrow"><h2 id="dlgTitle">Ваш заказ</h2>
@@ -126,12 +137,12 @@ function drawCart(err) {
   <div class="opts" style="margin-top:8px">${slots(f.day).map((t) => o("time", t, t)).join("")}</div>
   ${first ? `<p class="hint">${slots(0).length ? "Этого нет в наличии, сделаем к завтрашнему дню." : "На сегодня приём заказов закончен."}</p>` : ""}
   <h3>Как получить</h3><div class="opts">${o("way", "pick", "Заберу сам")}${o("way", "del", "Доставка по городу")}</div>
-  ${f.way === "del" ? inp("addr", "Адрес", f.addr) : `<p class="hint">Комсомольская, 45, напротив школы № 1</p>`}
+  ${f.way === "del" ? inp("addr", "Адрес", f.addr) + `<p class="hint">Стоимость доставки подтвердит Елена.</p>` : `<p class="hint">Комсомольская, 45, напротив школы № 1</p>`}
   <label class="check"><input type="checkbox" data-gift ${f.gift ? "checked" : ""}>Это подарок, вручите другому человеку</label>
   ${f.gift ? inp("to", "Кому вручить", f.to) + inp("toPhone", "Телефон получателя", f.toPhone, "tel") + `<label class="lab" for="f_cardText">Текст открытки</label><textarea class="field" id="f_cardText" data-in="cardText">${esc(f.cardText)}</textarea>` : ""}
   <h3>Ваши контакты</h3>${inp("name", "Имя", f.name)}${inp("phone", "Телефон", f.phone, "tel")}
-  <h3>Оплата</h3><div class="opts">${o("pay", "half", "Предоплата 50 %")}${o("pay", "full", "Сразу всё")}</div>
-  ${any ? `<p class="hint">Букет и набор собираем по весу ягод: точную сумму подтвердим, остаток при получении.</p>` : ""}
+  <h3>Оплата</h3><div class="opts">${o("pay", "half", "Предоплата 50 %")}${any ? "" : o("pay", "full", "Сразу всё")}</div>
+  ${any ? `<p class="hint">Точную сумму подтвердим до оплаты остатка.</p>` : f.pay === "half" ? `<p class="hint">Остаток ${rub(total() - part)} при получении.</p>` : ""}
   ${err ? `<p class="err" role="alert">${err}</p>` : ""}
   <button class="btn wide" type="button" data-pay style="margin-top:22px">Оплатить ${rub(part)}</button>
   <p class="hint">Оплата в примере понарошку, карта не нужна.</p></div>`);
@@ -164,7 +175,7 @@ function drawWish(err) {
   const w = S.w;
   show(`<div class="two">${shots(w.cakes ? CAKES.ph : [w.ph], w.title)}<div class="body"><h2 id="dlgTitle">${w.cakes ? w.title : "Хочу такой же"}</h2>
   <p>${w.cakes ? "Отложим до конца дня. Цену подтвердит мастерская." : w.title + ". Елена увидит это фото и ответит с ценой."}</p>
-  ${w.cakes ? `<h3>Вкус</h3><div class="opts">${CAKES.fl.filter((f) => f[1]).map((f) => opt(`data-fl="${f[0]}"`, w.fl === f[0], f[0] + ", " + f[1])).join("")}</div>`
+  ${w.cakes ? `<h3>Вкус</h3><div class="opts">${CAKES.fl.filter((f) => f[1]).map((f) => opt(`data-fl="${f[0]}"`, w.fl === f[0], f[0] + ", осталось " + f[1])).join("")}</div>`
     : `<h3>К какому дню</h3><div class="opts">${[1, 2, 3, 4].map((i) => opt(`data-wday="${i}"`, w.day === i, dayName(i))).join("")}</div>
   <label class="lab" for="w_note" style="margin-top:18px">Пожелания</label><textarea class="field" id="w_note" data-w="note" placeholder="Размер, цвет, надпись">${esc(w.note)}</textarea>`}
   <label class="lab" for="w_name">Имя</label><input class="field" id="w_name" data-w="name" value="${esc(w.name)}">
@@ -186,8 +197,8 @@ function send() {
 function message(o) {
   if (o.wish) {
     const w = o.wish;
-    return `<article class="msg">${thumb(w.ph)}<b>${w.cakes ? "Отложить" : "Хочет такой же"}, № ${o.n}</b><div><p>${esc(w.title)}${w.fl ? ", " + w.fl.toLowerCase() : ""}${w.cakes ? "" : "<br>" + dayName(w.day)}${w.note.trim() ? "<br>«" + esc(w.note.trim()) + "»" : ""}<br>${esc(w.name)}, ${esc(w.phone)}</p><p class="now">${w.cakes ? "Отложено, остаток уменьшился" : o.cost ? "Цена отправлена: " + rub(o.cost) : "Ждёт цену"}</p></div>
-    ${w.cakes || o.cost ? "" : `<div class="do ask"><input class="field" id="cost${o.n}" inputmode="numeric" placeholder="Цена, ₽" aria-label="Цена для заказа ${o.n}"><button class="btn" type="button" data-cost="${o.n}">Отправить</button></div>`}</article>`;
+    return `<article class="msg">${thumb(w.ph)}<b>${w.cakes ? "Просят отложить" : "Хочет такой же"}, № ${o.n}</b><div><p>${esc(w.title)}${w.fl ? ", " + w.fl.toLowerCase() : ""}${w.cakes ? "" : "<br>" + dayName(w.day)}${w.note.trim() ? "<br>«" + esc(w.note.trim()) + "»" : ""}<br>${esc(w.name)}, ${esc(w.phone)}</p><p class="now">${w.cakes ? "Отложено, остаток уменьшился" : o.cost ? "Цена отправлена: " + rub(o.cost) : "Ждёт цену"}</p></div>
+    ${w.cakes || o.cost ? "" : `<div class="do ask"><input class="field" id="cost${o.n}" inputmode="numeric" placeholder="Цена, ₽" aria-label="Цена для заказа ${o.n}"><button class="btn" type="button" data-cost="${o.n}">Отправить цену</button></div>`}</article>`;
   }
   const f = o.f;
   return `<article class="msg">${thumb(o.lines[0].ph)}<b>Заказ № ${o.n}${o.sample ? ", пример" : ""}</b><div><p>${o.lines.map((l) => esc(l.name) + (l.bits ? " (" + esc(l.bits) + ")" : "")).join("<br>")}<br>${dayName(f.day)}, ${f.time}<br>${f.way === "del" ? "Доставка: " + esc(f.addr) : "Самовывоз"}${f.gift ? "<br>Вручить: " + esc(f.to) + (f.toPhone ? ", " + esc(f.toPhone) : "") + (f.cardText.trim() ? "<br>Открытка: «" + esc(f.cardText.trim()) + "»" : "") : ""}<br>${esc(f.name)}, ${esc(f.phone)}<br>Оплачено ${rub(o.paid)}, ${o.from ? "остаток после взвешивания" : o.sum > o.paid ? "остаток " + rub(o.sum - o.paid) : "полностью"}</p><p class="now">${STEPS[o.st]}</p></div>
@@ -198,7 +209,7 @@ function owner() {
   $("badge").hidden = !fresh;
   $("badge").textContent = fresh;
   const step = (attr, name, n) => `<span class="step"><button type="button" ${attr} data-d="-1" aria-label="Меньше: ${name}">−</button><output>${n}</output><button type="button" ${attr} data-d="1" aria-label="Больше: ${name}">+</button></span>`;
-  $("owner").innerHTML = `<h2>Вид Елены</h2><p>Так заказы приходят в Telegram или MAX: сразу видно что, когда, кому и сколько оплачено.</p>
+  $("owner").innerHTML = `<h2>Вид Елены</h2><p>Так заказы могут приходить в Telegram или MAX: сразу видно, что, когда, кому и сколько оплачено.</p>
   <div class="desk"><section><h3>Заказы</h3>${S.orders.map(message).join("")}</section>
   <section><h3>Что на витрине</h3><ul class="stock">
   ${CAKES.fl.map((f, i) => `<li>${thumb(CAKES.ph[0])}<span>Пирожное, ${f[0].toLowerCase()}</span>${step(`data-cake="${i}"`, f[0], f[1])}</li>`).join("")}
@@ -252,5 +263,5 @@ dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
 S.orders.push({ n: 41, sample: true, st: 0, sum: 3000, paid: 1500, from: true, fresh: true,
   lines: [{ name: "Клубничный букет", bits: "", ph: "bouquet2" }],
-  f: { day: 1, time: SLOTS[0][0], way: "del", addr: "ул. Мира, 10", gift: true, to: "Анна", toPhone: "", cardText: "С днём рождения, доченька!", name: "Ирина, Тюмень", phone: "+7 900 000-00-00" } });
+  f: { day: 1, time: SLOTS[0][0], way: "del", addr: "ул. Мира, 10", gift: true, to: "Анна", toPhone: "", cardText: "С днём рождения, доченька!", name: "Мария, Тюмень", phone: "+7 900 000-00-00" } });
 shop(); owner(); bag();

@@ -47,20 +47,20 @@
   </section>
 
   <section class="ny" id="ny">
-    <div class="sec-head"><h2>Под ёлку</h2><p>Наборы и&nbsp;букеты к&nbsp;Новому году. Чем раньше заказ, тем легче занять нужную дату.</p></div>
+    <div class="sec-head"><h2>Под ёлку</h2><p>Наборы, букеты и&nbsp;ёлочные игрушки к&nbsp;Новому году.</p></div>
     <div class="grid" id="nyList"></div>
   </section>
 
   <section class="sec" id="berry">
-    <div class="sec-head"><h2>Клубника и букеты</h2><p>Бельгийский шоколад, свежие ягоды, посыпки на&nbsp;выбор.</p></div>
+    <div class="sec-head"><h2>Клубника и букеты</h2><p>Свежие ягоды в&nbsp;шоколаде, посыпки разные.</p></div>
     <div class="grid" id="berryList"></div>
   </section>
 
   <section class="split">
     <img src="img/words-s.webp" srcset="img/words-s.webp 640w, img/words.webp 1024w" sizes="(min-width:980px) 50vw, 56vw" alt="Клубника в шоколаде с надписью «Люблю тебя»" width="1024" height="1280" loading="lazy">
     <div>
-      <h2>Скажите это шоколадом</h2>
-      <p>На&nbsp;наборе или плитке может быть любая надпись: имя, поздравление, шутка, понятная только вам двоим.</p>
+      <h2>Надпись из шоколада</h2>
+      <p>На&nbsp;наборе или плитке напишем что угодно: имя, поздравление, вашу шутку.</p>
       <label for="say">Что написать</label>
       <div class="say"><input id="say" class="field" maxlength="30" placeholder="Любимой маме"><button class="btn" id="sayGo" type="button">Выбрать плитку</button></div>
     </div>
@@ -74,15 +74,15 @@
   <section class="split flip">
     <img src="img/gift-s.webp" srcset="img/gift-s.webp 640w, img/gift.webp 960w" sizes="(min-width:980px) 50vw, 56vw" alt="Букет из клубники в шоколаде" width="960" height="1280" loading="lazy">
     <div>
-      <h2>Вы далеко, а&nbsp;подарок уже у&nbsp;них</h2>
-      <p>Живёте в&nbsp;другом городе? Поздравьте близких в&nbsp;Ханты‑Мансийске.</p>
+      <h2>Поздравить из&nbsp;другого города</h2>
+      <p>Если близкие в&nbsp;Ханты‑Мансийске, а&nbsp;вы&nbsp;нет.</p>
       <ol><li>Выберите подарок и&nbsp;день.</li><li>Напишите, кому вручить и&nbsp;что на&nbsp;открытке.</li><li>Оплатите онлайн, дальше всё на&nbsp;нас.</li></ol>
-      <button class="btn" data-open="bouquet" type="button">Отправить букет</button>
+      <button class="btn" data-open="bouquet" type="button">Выбрать букет</button>
     </div>
   </section>
 
   <section class="sec" id="works">
-    <div class="sec-head"><h2>Хочу такой же</h2><p>Нажмите на&nbsp;фото, и&nbsp;Елена ответит с&nbsp;ценой.</p></div>
+    <div class="sec-head"><h2>Хочу такой же</h2><p>Нажмите на&nbsp;фото и&nbsp;напишите, к&nbsp;какому дню. Елена ответит с&nbsp;ценой.</p></div>
     <div class="wall" id="wall"></div>
   </section>
 
@@ -95,11 +95,12 @@
 
 <footer class="foot">
   <div><img src="img/logo.webp" alt="" width="84" height="84" loading="lazy"><p><b>Sweet Boutique</b>Ханты-Мансийск, Комсомольская, 45<br><a href="https://t.me/sweet_boutique_hm" target="_blank" rel="noopener">Канал в&nbsp;Telegram</a></p></div>
-  <p class="note">Это пример сайта. Фото и&nbsp;названия взяты из&nbsp;канала мастерской, 2ГИС и&nbsp;Яндекс Карт, цены из&nbsp;открытых карточек и&nbsp;могли устареть. Остатки и&nbsp;часы для примера.</p>
+  <p class="note">Это пример сайта. Фото и&nbsp;названия взяты из&nbsp;канала мастерской, 2ГИС и&nbsp;Яндекс Карт, цены из&nbsp;открытых карточек и&nbsp;могли устареть. Остатки и&nbsp;время получения для примера.</p>
 </footer>
 </div>
 
 <main id="owner" hidden></main>
+<div class="toast" id="toast" role="status"></div>
 <button class="bagbar" id="bagbar" type="button" hidden></button>
 <dialog id="dlg" aria-labelledby="dlgTitle"><div id="sheet"></div></dialog>
 <script src="app.js"></script>
