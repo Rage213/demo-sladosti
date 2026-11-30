@@ -264,4 +264,14 @@ dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 S.orders.push({ n: 41, sample: true, st: 0, sum: 3000, paid: 1500, from: true, fresh: true,
   lines: [{ name: "Клубничный букет", bits: "", ph: "bouquet2" }],
   f: { day: 1, time: SLOTS[0][0], way: "del", addr: "ул. Мира, 10", gift: true, to: "Анна", toPhone: "", cardText: "С днём рождения, доченька!", name: "Мария, Тюмень", phone: "+7 900 000-00-00" } });
+/* Фото, которое не загрузилось, пробуем ещё раз. */
+function again(i) {
+  if (i.dataset.again) return;
+  i.dataset.again = "1";
+  const url = (i.currentSrc || i.src).split("?")[0] + "?again";
+  setTimeout(() => { i.removeAttribute("srcset"); i.src = url; }, 1200);
+}
+document.addEventListener("error", (e) => { if (e.target.tagName === "IMG") again(e.target); }, true);
+document.querySelectorAll("img").forEach((i) => { if (i.complete && i.currentSrc && !i.naturalWidth) again(i); });
+
 shop(); owner(); bag();
