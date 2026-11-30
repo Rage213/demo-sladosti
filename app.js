@@ -33,7 +33,10 @@ const $ = (id) => document.getElementById(id);
 const by = (id) => MENU.find((m) => m.id === id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const rub = (n) => n.toLocaleString("ru-RU").replace(/\s/g, " ") + " ₽";
-const img = (name, alt, lazy = true) => `<img src="img/${name}.webp" alt="${esc(alt)}"${lazy ? ' loading="lazy"' : ""}>`;
+const img = (name, alt) => `<img src="img/${name}.webp" alt="${esc(alt)}">`;
+const set = (n) => `src="img/${n}-s.webp" srcset="img/${n}-s.webp 480w, img/${n}.webp 800w" sizes="(min-width:700px) 33vw, 34vw"`;
+const pic = (n, alt) => `<img ${set(n)} alt="${esc(alt)}" loading="lazy">`;
+const thumb = (n) => `<img src="img/${n}-s.webp" alt="" loading="lazy">`;
 const price = (m) => (m.v.length > 1 || m.from ? "от " : "") + rub(m.v[0][1]);
 const total = () => S.cart.reduce((s, l) => s + l.price, 0);
 
@@ -50,17 +53,17 @@ const canToday = () => {
 };
 
 /* ---------- витрина ---------- */
-const card = (m, today) => `<button class="card${!today && m.wide ? " wide" : ""}" type="button" data-open="${m.id}"><span class="ph">${img((today ? m.td : m.wide) || m.ph[0], m.name)}</span><b>${m.name}</b><span class="p">${price(m)}</span><span class="s${m.stock ? " yes" : ""}">${m.stock ? "В наличии: " + m.stock : "Под заказ"}</span></button>`;
+const card = (m, today) => `<button class="card${!today && m.wide ? " wide" : ""}" type="button" data-open="${m.id}"><span class="ph">${pic((today ? m.td : m.wide) || m.ph[0], m.name)}</span><b>${m.name}</b><span class="p">${price(m)}</span><span class="s${m.stock ? " yes" : ""}">${m.stock ? "В наличии: " + m.stock : "Под заказ"}</span></button>`;
 function shop() {
   const list = (g) => MENU.filter((m) => m.g === g).map((m) => card(m)).join("");
   const left = CAKES.fl.reduce((s, f) => s + f[1], 0);
-  const cakes = left ? `<button class="card" type="button" data-cakes><span class="ph">${img("cakes", CAKES.name)}</span><b>${CAKES.name}</b><span class="p">${CAKES.fl.filter((f) => f[1]).map((f) => f[0].toLowerCase()).join(", ")}</span><span class="s yes">В наличии: ${left}</span></button>` : "";
+  const cakes = left ? `<button class="card" type="button" data-cakes><span class="ph">${pic("cakes", CAKES.name)}</span><b>${CAKES.name}</b><span class="p">${CAKES.fl.filter((f) => f[1]).map((f) => f[0].toLowerCase()).join(", ")}</span><span class="s yes">В наличии: ${left}</span></button>` : "";
   $("todayList").innerHTML = cakes + MENU.filter((m) => m.stock).map((m) => card(m, true)).join("") || "<p>На сегодня всё разобрали. Примем заказ на завтра.</p>";
   $("nyList").innerHTML = list("ny");
   $("berryList").innerHTML = list("berry");
   $("chocList").innerHTML = list("choc");
 }
-$("wall").innerHTML = WALL.map(([f, t, w, h]) => `<button type="button" data-wish="${f}" aria-label="Хочу такой же: ${t}"><img src="img/${f}.webp" alt="${t}" width="${w}" height="${h}" loading="lazy"></button>`).join("");
+$("wall").innerHTML = WALL.map(([f, t, w, h]) => `<button type="button" data-wish="${f}" aria-label="Хочу такой же: ${t}"><img ${set(f)} alt="${t}" width="${w}" height="${h}" loading="lazy"></button>`).join("");
 function bag() {
   const n = S.cart.length, own = !$("owner").hidden;
   $("bag").textContent = n ? "Корзина, " + n : "Корзина";
@@ -74,7 +77,7 @@ function show(html) {
   $("sheet").innerHTML = `<button class="x" type="button" data-close aria-label="Закрыть">×</button>` + html;
   if (!dlg.open) dlg.showModal();
 }
-const shots = (list, alt) => `<div class="shots${list.length > 1 ? " many" : ""}">${list.map((p) => img(p, alt, false)).join("")}</div>`;
+const shots = (list, alt) => `<div class="shots${list.length > 1 ? " many" : ""}">${list.map((p) => img(p, alt)).join("")}</div>`;
 const opt = (attr, on, label) => `<button class="opt" type="button" ${attr} aria-pressed="${on}">${label}</button>`;
 const inp = (k, label, val, type = "text", ph = "") => `<label class="lab" for="f_${k}">${label}</label><input class="field" id="f_${k}" data-in="${k}" type="${type}" value="${esc(val)}" placeholder="${esc(ph)}">`;
 
@@ -117,7 +120,7 @@ function drawCart(err) {
   if (!slots(f.day).includes(f.time)) f.time = slots(f.day)[0];
   const o = (k, val, label) => opt(`data-f="${k}" data-val="${val}"`, String(f[k]) === String(val), label);
   show(`<div class="body narrow"><h2 id="dlgTitle">Ваш заказ</h2>
-  <ul class="lines">${S.cart.map((l, i) => `<li>${img(l.ph, "")}<span>${l.name}<small>${esc(l.bits)}</small><button class="del" type="button" data-del="${i}" aria-label="Убрать: ${l.name}">Убрать</button></span><span>${l.from ? "от " : ""}${rub(l.price)}</span></li>`).join("")}</ul>
+  <ul class="lines">${S.cart.map((l, i) => `<li>${thumb(l.ph)}<span>${l.name}<small>${esc(l.bits)}</small><button class="del" type="button" data-del="${i}" aria-label="Убрать: ${l.name}">Убрать</button></span><span>${l.from ? "от " : ""}${rub(l.price)}</span></li>`).join("")}</ul>
   <div class="sum"><span>Итого</span><span>${any ? "от " : ""}${rub(total())}</span></div>
   <h3>Когда</h3><div class="opts">${[0, 1, 2, 3, 4, 5, 6].filter((i) => i >= first).slice(0, 5).map((i) => o("day", i, dayName(i))).join("")}</div>
   <div class="opts" style="margin-top:8px">${slots(f.day).map((t) => o("time", t, t)).join("")}</div>
@@ -183,11 +186,11 @@ function send() {
 function message(o) {
   if (o.wish) {
     const w = o.wish;
-    return `<article class="msg">${img(w.ph, "")}<b>${w.cakes ? "Отложить" : "Хочет такой же"}, № ${o.n}</b><div><p>${esc(w.title)}${w.fl ? ", " + w.fl.toLowerCase() : ""}${w.cakes ? "" : "<br>" + dayName(w.day)}${w.note.trim() ? "<br>«" + esc(w.note.trim()) + "»" : ""}<br>${esc(w.name)}, ${esc(w.phone)}</p><p class="now">${w.cakes ? "Отложено, остаток уменьшился" : o.cost ? "Цена отправлена: " + rub(o.cost) : "Ждёт цену"}</p></div>
+    return `<article class="msg">${thumb(w.ph)}<b>${w.cakes ? "Отложить" : "Хочет такой же"}, № ${o.n}</b><div><p>${esc(w.title)}${w.fl ? ", " + w.fl.toLowerCase() : ""}${w.cakes ? "" : "<br>" + dayName(w.day)}${w.note.trim() ? "<br>«" + esc(w.note.trim()) + "»" : ""}<br>${esc(w.name)}, ${esc(w.phone)}</p><p class="now">${w.cakes ? "Отложено, остаток уменьшился" : o.cost ? "Цена отправлена: " + rub(o.cost) : "Ждёт цену"}</p></div>
     ${w.cakes || o.cost ? "" : `<div class="do ask"><input class="field" id="cost${o.n}" inputmode="numeric" placeholder="Цена, ₽" aria-label="Цена для заказа ${o.n}"><button class="btn" type="button" data-cost="${o.n}">Отправить</button></div>`}</article>`;
   }
   const f = o.f;
-  return `<article class="msg">${img(o.lines[0].ph, "")}<b>Заказ № ${o.n}${o.sample ? ", пример" : ""}</b><div><p>${o.lines.map((l) => esc(l.name) + (l.bits ? " (" + esc(l.bits) + ")" : "")).join("<br>")}<br>${dayName(f.day)}, ${f.time}<br>${f.way === "del" ? "Доставка: " + esc(f.addr) : "Самовывоз"}${f.gift ? "<br>Вручить: " + esc(f.to) + (f.toPhone ? ", " + esc(f.toPhone) : "") + (f.cardText.trim() ? "<br>Открытка: «" + esc(f.cardText.trim()) + "»" : "") : ""}<br>${esc(f.name)}, ${esc(f.phone)}<br>Оплачено ${rub(o.paid)}, ${o.from ? "остаток после взвешивания" : o.sum > o.paid ? "остаток " + rub(o.sum - o.paid) : "полностью"}</p><p class="now">${STEPS[o.st]}</p></div>
+  return `<article class="msg">${thumb(o.lines[0].ph)}<b>Заказ № ${o.n}${o.sample ? ", пример" : ""}</b><div><p>${o.lines.map((l) => esc(l.name) + (l.bits ? " (" + esc(l.bits) + ")" : "")).join("<br>")}<br>${dayName(f.day)}, ${f.time}<br>${f.way === "del" ? "Доставка: " + esc(f.addr) : "Самовывоз"}${f.gift ? "<br>Вручить: " + esc(f.to) + (f.toPhone ? ", " + esc(f.toPhone) : "") + (f.cardText.trim() ? "<br>Открытка: «" + esc(f.cardText.trim()) + "»" : "") : ""}<br>${esc(f.name)}, ${esc(f.phone)}<br>Оплачено ${rub(o.paid)}, ${o.from ? "остаток после взвешивания" : o.sum > o.paid ? "остаток " + rub(o.sum - o.paid) : "полностью"}</p><p class="now">${STEPS[o.st]}</p></div>
   ${o.st < 3 ? `<div class="do"><button class="btn" type="button" data-next="${o.n}">${NEXT[o.st]}</button></div>` : ""}</article>`;
 }
 function owner() {
@@ -198,8 +201,8 @@ function owner() {
   $("owner").innerHTML = `<h2>Вид Елены</h2><p>Так заказы приходят в Telegram или MAX: сразу видно что, когда, кому и сколько оплачено.</p>
   <div class="desk"><section><h3>Заказы</h3>${S.orders.map(message).join("")}</section>
   <section><h3>Что на витрине</h3><ul class="stock">
-  ${CAKES.fl.map((f, i) => `<li>${img(CAKES.ph[0], "")}<span>Пирожное, ${f[0].toLowerCase()}</span>${step(`data-cake="${i}"`, f[0], f[1])}</li>`).join("")}
-  ${MENU.map((m) => `<li>${img(m.ph[0], "")}<span>${m.name}</span>${step(`data-stock="${m.id}"`, m.name, m.stock)}</li>`).join("")}</ul></section></div>`;
+  ${CAKES.fl.map((f, i) => `<li>${thumb(CAKES.ph[0])}<span>Пирожное, ${f[0].toLowerCase()}</span>${step(`data-cake="${i}"`, f[0], f[1])}</li>`).join("")}
+  ${MENU.map((m) => `<li>${thumb(m.ph[0])}<span>${m.name}</span>${step(`data-stock="${m.id}"`, m.name, m.stock)}</li>`).join("")}</ul></section></div>`;
 }
 function view(own) {
   $("shop").hidden = own;
